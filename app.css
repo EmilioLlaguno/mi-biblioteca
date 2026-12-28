@@ -33,7 +33,7 @@ body:has(#v-biblioteca:not([hidden])){background:var(--wall)}
 .wk .d.rd b{background:linear-gradient(90deg,#e0963a 4px,#ffd05a 4px);color:#2b1026;border-radius:3px;padding:2px 7px 2px 9px}.wk .d.t b{box-shadow:0 0 0 2px var(--ink)}
 /* lectura actual */
 #now{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:26px;margin-top:20px}
-.nw{display:grid;grid-template-columns:132px 1fr;gap:18px;align-items:end;max-width:560px}
+.nw{display:grid;grid-template-columns:132px 1fr;gap:18px;align-items:start;max-width:560px}
 .nw .row{margin-top:12px}.nw button.alt{background:#6d3560;color:#fff}
 .pb{height:10px;border-radius:5px;background:#7b446c;margin:10px 0 6px;overflow:hidden}.pb i{display:block;height:100%;background:var(--sun);border-radius:5px}
 /* portada */

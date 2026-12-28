@@ -48,7 +48,7 @@ const shelf=l=>`<div class="shelf">${l.map(b=>look=='lomos'?spine(b):`<button cl
 function rLib(){rRacha();
   const now=by('reading').sort((a,b)=>(b.start||'').localeCompare(a.start||''));
   $('nowbox').hidden=!books().length;
-  $('now').innerHTML=now.map(b=>{const pc=b.pages?Math.min(100,Math.round((b.page||0)/b.pages*100)):0,ds=okd(b.start)?diff(b.start,today())+1:0;return`<div class="nw">${cv(b)}<div><h3>${E(b.title)}</h3><p class="mut">${E(b.author)}</p><div class="pb"><i style="width:${pc}%"></i></div><p class="sm">${b.pages?`Página ${N(b.page||0)} de ${N(b.pages)}, ${pc}%`:`Página ${N(b.page||0)}`}${ds>0?`<br><span class="mut">Día ${ds} de lectura</span>`:''}</p>${planTxt(b)?`<p class="plan">${planTxt(b)}</p>`:''}<div class="row"><button class="go" data-a="prog" data-id="${E(b.id)}">Avance</button><button class="alt" data-a="finish" data-id="${E(b.id)}">Lo terminé</button></div></div></div>`}).join('')||'<p class="mut">No tienes ningún libro empezado. Elige uno de tu lista por leer o agrega uno nuevo.</p>';
+  $('now').innerHTML=now.map(b=>{const pc=b.pages?Math.min(100,Math.round((b.page||0)/b.pages*100)):0,ds=okd(b.start)?diff(b.start,today()):-1;return`<div class="nw">${cv(b)}<div><h3>${E(b.title)}</h3><p class="mut">${E(b.author)}</p><div class="pb"><i style="width:${pc}%"></i></div><p class="sm">${b.pages?`Página ${N(b.page||0)} de ${N(b.pages)}, ${pc}%`:`Página ${N(b.page||0)}`}${ds>=0?`<br><span class="mut">Lo empezaste ${ds?ds===1?'ayer':`hace ${ds} días`:'hoy'}</span>`:''}</p>${planTxt(b)?`<p class="plan">${planTxt(b)}</p>`:''}<div class="row"><button class="go" data-a="prog" data-id="${E(b.id)}">Avance</button><button class="alt" data-a="finish" data-id="${E(b.id)}">Lo terminé</button></div></div></div>`}).join('')||'<p class="mut">No tienes ningún libro empezado. Elige uno de tu lista por leer o agrega uno nuevo.</p>';
   const gs=[...new Set(books().map(b=>b.genre).filter(Boolean))].sort(),g=$('fg').value;
   $('fg').innerHTML='<option value="">Todos los géneros</option>'+gs.map(x=>`<option${x===g?' selected':''}>${E(x)}</option>`).join('');$('gl').innerHTML=gs.map(x=>`<option value="${E(x)}">`).join('');
   document.querySelectorAll('#seg1 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===look));
@@ -69,7 +69,7 @@ async function move(id,s){const l=nexts(),i=l.findIndex(b=>b.id===id),j=i+s;if(j
 function rCal(){const y=cm.getFullYear(),m=cm.getMonth(),T=today();$('mt').textContent=cap(MES[m])+' '+y;
   const first=iso(new Date(y,m,1)),last=iso(new Date(y,m+1,0));let s=add(first,-((dt(first).getDay()+6)%7));
   const B=books().filter(b=>(b.status!='next')&&(okd(b.start)||okd(b.end))).map(b=>{const a=okd(b.start)?b.start:b.end,e=okd(b.end)?b.end:b.status=='reading'?(T<a?a:T):a;return{b,a,e,fin:okd(b.end)}}).sort((x,z)=>x.a.localeCompare(z.a));
-  const pg={};for(const b of books()){let pr=0;for(const k of Object.keys(b.log||{}).filter(okd).sort()){const v=+b.log[k]||0;if(v>pr)pg[k]=(pg[k]||0)+v-pr;pr=v}}
+  const pg={};for(const b of books()){let pr=0,p1=1;for(const k of Object.keys(b.log||{}).filter(okd).sort()){const v=+b.log[k]||0;if(p1){p1=0;if(okd(b.start)&&b.start<add(k,-1)){pr=v;continue}}if(v>pr)pg[k]=(pg[k]||0)+v-pr;pr=v}}
   let h='<div class="wd">'+['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(d=>`<span>${d}</span>`).join('')+'</div>';
   while(s<=last){const we=add(s,6),lanes=[];h+='<div class="wk">';
     for(let i=0;i<7;i++){const d=add(s,i);h+=`<button class="d${d<first||d>last?' o':''}${d==T?' t':''}${leidos[d]?' rd':''}" style="grid-column:${i+1}" data-a="dia" data-v="${d}" ${d>T?'disabled':''} aria-pressed="${!!leidos[d]}" aria-label="${dia(d)}${leidos[d]?', leíste':''}"><b>${dt(d).getDate()}</b>${pg[d]?`<span title="Páginas leídas">+${N(pg[d])}<span class="hidem"> págs.</span></span>`:''}</button>`}
@@ -131,21 +131,26 @@ function rDet(){const b=byId(detail),i=E(b.id),D=[['Estado',SN[b.status]],b.page
   $('din').innerHTML=`<div class="dt">${cv(b,'div')}<div><h2>${E(b.title)}</h2><p class="mut" style="font-size:18px;margin-top:6px">${E(b.author)}</p>${b.rating?`<p style="font-size:24px" aria-label="${b.rating} de 5 estrellas">${st(+b.rating)}</p>`:''}<dl>${D.map(x=>`<div><dt>${x[0]}</dt><dd>${E(x[1])}</dd></div>`).join('')}</dl><div class="row">${b.status=='reading'?`<button class="go" data-a="finish" data-id="${i}">Lo terminé</button><button data-a="prog" data-id="${i}">Avance</button>`:b.status=='next'?`<button class="go" data-a="begin" data-id="${i}">Empezar a leer</button>`:''}<button data-a="edit" data-id="${i}">Editar</button><button class="txt" data-a="del" data-id="${i}">Eliminar</button><button class="txt" data-a="close">Cerrar</button></div></div></div>${[['Por qué quiero leerlo',b.why],['Sinopsis',b.synopsis]].map(([t,v])=>v?`<div class="sec"><h3>${t}</h3><p class="pre">${E(v)}</p></div>`:'').join('')}`}
 /* meta: cuántas páginas al día para terminar en la fecha deseada. La cuota de hoy no cambia al ir avanzando. */
 function plan(b){if(b.status!='reading'||!okd(b.meta))return null;const T=today(),m={f:b.meta,venc:b.meta<T};if(!(b.pages>0)||m.venc)return m;
-  const pg=+b.page||0,log=b.log||{},k=Object.keys(log).filter(d=>okd(d)&&d<T).sort().pop(),base=log[T]!==undefined?Math.min(pg,k?+log[k]||0:0):pg;
+  /* base: la página con la que amaneció hoy. Si el primer avance es de hoy y el libro se empezó antes, no se sabe cuánto fue de hoy: no se cuenta. */
+  const pg=+b.page||0,log=b.log||{},k=Object.keys(log).filter(d=>okd(d)&&d<T).sort().pop(),base=log[T]===undefined?pg:k?Math.min(pg,+log[k]||0):okd(b.start)&&b.start<T?pg:0;m.leidas=pg-base;
   m.dias=diff(T,b.meta)+1;m.falta=Math.max(0,b.pages-pg);m.cuota=Math.max(0,Math.ceil((b.pages-base)/m.dias));m.hasta=Math.min(b.pages,base+m.cuota);m.hoy=Math.max(0,m.hasta-pg);
   m.sig=m.dias>1?Math.ceil(m.falta/(m.dias-1)):0;return m}
-const dd=n=>n===1?'solo queda hoy':`quedan ${n} días`;
+const dd=n=>n===1?'solo queda hoy':n===2?'es mañana':`quedan ${n} días contando hoy`;
 function planTxt(b){const m=plan(b);if(!m)return'';if(m.venc)return`Querías terminarlo el ${fd(m.f)}. <button class="lk" data-a="edit" data-id="${E(b.id)}">Cambiar la fecha</button>`;
   if(m.dias===undefined)return`Meta: ${fd(m.f)}. Agrega las páginas del libro para calcular cuánto leer al día.`;
   if(!m.falta)return'Llegaste a la última página. ¡Ya puedes marcarlo como terminado!';
-  return(m.hoy?`<b>Hoy: ${pl(m.hoy,'página','páginas')}</b>, hasta la ${N(m.hasta)}.`:`<b>Hoy ya cumpliste.</b>${m.sig?` Desde mañana, ${pl(m.sig,'página','páginas')} al día.`:''}`)+`<br><span class="mut">Meta: ${fd(m.f)}, ${dd(m.dias)}</span>`}
-function fPlan(){const e=$('plan'),b={...ed.b,status:$('fs').value,pages:+$('fp').value||0,meta:$('fm').value},m=plan(b);$('fm').min=today();e.hidden=!m;if(!m)return;
+  const sig=m.dias===2?`Mañana, ${pl(m.sig,'página','páginas')} para terminarlo.`:m.sig?`Desde mañana, ${pl(m.sig,'página','páginas')} al día.`:'',ya=!!leidos[today()];
+  return(!m.hoy?`<b>Meta de hoy cumplida:</b> leíste ${pl(m.leidas,'página','páginas')}. ${sig}`:m.leidas?`<b>Te faltan ${pl(m.hoy,'página','páginas')} hoy</b>, hasta la ${N(m.hasta)}. Llevas ${N(m.leidas)}.`:ya?`<b>Ya leíste hoy.</b> Anota en «Avance» en qué página vas. La meta es llegar a la ${N(m.hasta)}.`:`<b>Hoy: ${pl(m.hoy,'página','páginas')}</b>, hasta la ${N(m.hasta)}.`)+`<br><span class="mut">Meta: ${fd(m.f)}, ${dd(m.dias)}</span>`}
+/* guarda un avance: de hoy, o de antes de hoy si hoy no se ha leído */
+function anota(b,v,hoy){const T=today(),Y=add(T,-1),log={...b.log},antes=!okd(b.start)||b.start<T,prev=log[T]??(+b.page||0);
+  if(hoy||!antes){if(antes&&prev>0&&!Object.keys(log).some(d=>d<T))log[Y]=prev;log[T]=v}else{delete log[T];log[Y]=v}return log}
+function fPlan(){const e=$('plan'),b={...ed.b,status:$('fs').value,pages:+$('fp').value||0,page:+$('fpa').value||0,meta:$('fm').value},m=plan(b);$('fm').min=today();e.hidden=!m;if(!m)return;
   if(m.venc){e.textContent='Esa fecha ya pasó. Elige una de hoy en adelante.';return}if(m.dias===undefined){e.textContent='Escribe las páginas del libro y te digo cuánto leer al día.';return}
   const r=pace(),c=Math.ceil(m.falta/m.dias);e.innerHTML=`<b>${pl(c,'página','páginas')} al día</b> ${m.dias===1?'para terminarlo hoy':`durante ${m.dias} días`}.${r?` Tu ritmo habitual es de ${N(r)} al día${c>r*1.3?', así que esta meta es exigente':''}.`:''}`}
 /* formulario */
-const F={title:'ft',author:'fa',status:'fs',pages:'fp',start:'f1',end:'f2',meta:'fm',genre:'fge',origen:'ff2',why:'fw',synopsis:'fsy',publisher:'fpu',year:'fy',isbn:'fi'};
+const F={title:'ft',author:'fa',status:'fs',pages:'fp',page:'fpa',start:'f1',end:'f2',meta:'fm',genre:'fge',origen:'ff2',why:'fw',synopsis:'fsy',publisher:'fpu',year:'fy',isbn:'fi'};
 function form(b,isNew,h){sims=[];$('covm').textContent='';ed={b:{...b},isNew,auto:{},raw:null};blob=null;$('fh').textContent=h||(isNew?'Agregar libro':'Editar libro');for(const k in F)$(F[k]).value=b[k]??'';$('sinm').textContent='';busq='';$('fc').value=$('fcam').value='';$('fe').textContent='';$('fl').value=b.leido||'';$('nd').checked=b.nd??(!isNew&&(b.status=='done'||b.status=='drop')&&!b.end);sync();fPrev();if($('d').open)$('d').close();if(!$('f').open)$('f').showModal();$('f').scrollTop=0}
-function sync(){const s=$('fs').value,fin=s=='done'||s=='drop',nd=fin&&$('nd').checked;$('l0').hidden=!fin;$('l4').hidden=!nd;$('l1').hidden=s=='next'||nd;$('l2').hidden=!fin||nd;$('l2t').textContent=s=='drop'?'Lo dejé':'Terminé';$('starbox').hidden=s=='next'||s=='reading';$('l3').hidden=s!='reading';fPlan();$('lw').hidden=s!='next';
+function sync(){const s=$('fs').value,fin=s=='done'||s=='drop',nd=fin&&$('nd').checked;$('l0').hidden=!fin;$('l4').hidden=!nd;$('l1').hidden=s=='next'||nd;$('l2').hidden=!fin||nd;$('l2t').textContent=s=='drop'?'Lo dejé':'Terminé';$('starbox').hidden=s=='next'||s=='reading';$('l3').hidden=$('l5').hidden=s!='reading';fPlan();$('lw').hidden=s!='next';
   if(s=='reading'&&!$('f1').value){$('f1').value=today();ed.auto.f1=1}if(fin&&!nd&&!$('f2').value){$('f2').value=today();ed.auto.f2=1}
   if(s=='done'&&ed.auto.f1){$('f1').value='';delete ed.auto.f1}}
 function fPrev(){const b={...ed.b,title:$('ft').value||'Título',author:$('fa').value,color:ed.b.color};$('prev').innerHTML=cv(b,'div');$('nocover').hidden=!(b.preview||b.cover);rOpt();
@@ -157,6 +162,7 @@ $('ff').addEventListener('submit',async e=>{e.preventDefault();const o={...ed.b}
   for(const k in F)o[k]=$(F[k]).value.trim();for(const[i,k]of[['f1','start'],['f2','end']])if(ed.auto[i])o[k]=today();delete o.nd;if((o.status=='done'||o.status=='drop')&&$('nd').checked){o.start=o.end='';o.leido=$('fl').value.trim();if(o.leido&&!(/^\d{4}$/.test(o.leido)&&+o.leido>1900&&+o.leido<=+today().slice(0,4))){err('Revisa el año en que lo leíste.');$('fl').focus();return}}else o.leido='';
   o.pages=o.pages?Math.round(+o.pages):null;
   if(!o.title){err('Escribe el título del libro.');$('ft').focus();return}if(o.pages!==null&&!(o.pages>0)){err('Las páginas deben ser un número mayor que cero.');$('fp').focus();return}
+  const va=Math.round(+o.page||0);o.page=va;if(o.status=='reading'){if(va<0||(o.pages&&va>o.pages)){err(o.pages?`La página en la que vas debe estar entre 0 y ${o.pages}.`:'Revisa la página en la que vas.');$('fpa').focus();return}if(va!==(+ed.b.page||0))o.log=anota({...ed.b,start:o.start},va,false)}
   if(o.status=='next'){o.start=o.end='';o.rating=null}if(o.status=='reading'){o.end='';o.rating=null}
   if(o.start&&o.end&&o.end<o.start){err('La fecha de fin es anterior a la de inicio.');$('f2').focus();return}
   if(o.status!='reading')o.meta=ed.b.meta||'';else if(o.meta&&o.meta<today()&&o.meta!==(ed.b.meta||'')){err('La fecha para terminarlo ya pasó. Elige una de hoy en adelante.');$('fm').focus();return}
@@ -167,7 +173,7 @@ $('ff').addEventListener('submit',async e=>{e.preventDefault();const o={...ed.b}
   $('fsave').disabled=true;err('');
   try{if(blob&&!demo){const fid=uid();await Datos.guardarFoto(fid,blob);o.cover='foto:'+fid;ed.b.cover=o.cover;delete ed.b.preview;blob=null}if(!demo)delete o.preview;delete o.coverReq;if(o.cover)o.noCover=false;const w=ed.isNew;await put(o);ed=null;$('f').close();completar(o.id);toast(w?`«${o.title}» ya está en tu biblioteca.`:'Cambios guardados.')}
   catch(x){console.error(x);err('No se pudo guardar. Tus datos siguen aquí; inténtalo de nuevo.')}finally{$('fsave').disabled=false}});
-$('fs').onchange=$('nd').onchange=sync;$('ft').oninput=$('fa').oninput=fPrev;$('fp').oninput=$('fm').oninput=$('fm').onchange=fPlan;$('ft').onchange=$('fa').onchange=()=>{if($('ft').value.trim()&&$('fa').value.trim())sinop(false)};for(const i of['f1','f2'])$(i).oninput=()=>{delete ed.auto[i]};
+$('fs').onchange=$('nd').onchange=sync;$('ft').oninput=$('fa').oninput=fPrev;$('fp').oninput=$('fpa').oninput=$('fm').oninput=$('fm').onchange=fPlan;$('ft').onchange=$('fa').onchange=()=>{if($('ft').value.trim()&&$('fa').value.trim())sinop(false)};for(const i of['f1','f2'])$(i).oninput=()=>{delete ed.auto[i]};
 $('fc').onchange=$('fcam').onchange=e=>pic(e.target.files[0]);$('f').addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])][0];if(f){e.preventDefault();pic(f)}});
 let base=null,found=[],ctl=null;
 function find(b,q=''){base=b;found=[];$('sq').value=q;$('sm').textContent='';$('sr').innerHTML='';if($('d').open)$('d').close();if(!$('s').open)$('s').showModal();$('sq').focus()}
@@ -204,9 +210,9 @@ async function cov(solo){const cu=ed,b=cur();if(!b.title){$('fe').textContent='E
   if(solo===true&&l[0]?.label==='Tu edición'&&!ed.b.cover&&!ed.b.preview&&!ed.b.noCover)ed.b.cover=l[0].url;fPrev()}
 function usecov(v){blob=null;delete ed.b.preview;ed.b.cover=sims[v].url;ed.b.noCover=false;fPrev()}
 /* avance */
-function prog(id){const b=byId(id);progId=id;$('pt').textContent=b.title+(b.pages?', '+pl(b.pages,'página','páginas'):'');$('pp').value=b.page||'';$('pe').textContent='';if($('d').open)$('d').close();$('p').showModal();$('pp').select()}
+function prog(id){const b=byId(id);progId=id;$('pt').textContent=b.title+(b.pages?', '+pl(b.pages,'página','páginas'):'');$('pp').value=b.page||'';$('pe').textContent='';$('phl').hidden=!!leidos[today()];$('phc').checked=!!leidos[today()]||b.page>0||b.start===today();if($('d').open)$('d').close();$('p').showModal();$('pp').select()}
 $('pf').addEventListener('submit',async e=>{e.preventDefault();const b=byId(progId),v=Math.round(+$('pp').value);if(!b)return;if(!(v>=0)||(b.pages&&v>b.pages)){$('pe').textContent=b.pages?`Escribe un número entre 0 y ${b.pages}.`:'Escribe un número válido.';return}
-  try{await patch(b.id,{page:v,log:{...b.log,[today()]:v}});$('p').close();b.pages&&v===b.pages?toast('Llegaste a la última página.','Marcar como terminado',()=>finish(b.id)):toast('Avance guardado.')}catch(x){console.error(x);$('pe').textContent='No se pudo guardar. Inténtalo de nuevo.'}});
+  try{const hoy=$('phc').checked;await patch(b.id,{page:v,log:anota(b,v,hoy)});if(hoy&&!leidos[today()])await marcar(today(),true);$('p').close();b.pages&&v===b.pages?toast('Llegaste a la última página.','Marcar como terminado',()=>finish(b.id)):toast('Avance guardado.')}catch(x){console.error(x);$('pe').textContent='No se pudo guardar. Inténtalo de nuevo.'}});
 const finish=id=>{const b=byId(id);if(b){form({...b,status:'done',nd:false},false,'¡Lo terminaste!')}};
 const uid=()=>'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),fresh=s=>({id:uid(),title:'',author:'',status:s,page:0,log:{},quotes:[]});
 /* ejemplos: solo en memoria */

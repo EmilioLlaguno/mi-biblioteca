@@ -26,7 +26,7 @@
 <div class="two" style="align-items:start"><div><h3>Récords del periodo</h3><div id="recs"></div></div><div><div class="row sp"><h3>Libros del periodo</h3><button data-a="csv" id="csv">Exportar todo (CSV)</button></div><div id="tb" class="scroll"></div></div></div></section>
 </main>
 <dialog id="d" aria-label="Detalle del libro"><div class="in" id="din"></div></dialog>
-<dialog id="p" aria-labelledby="ph"><form class="in" id="pf"><h3 id="ph">¿En qué página vas?</h3><p class="mut" id="pt"></p><p style="margin:14px 0"><input id="pp" type="number" min="0" inputmode="numeric" aria-label="Página actual" required></p><p class="err" id="pe" role="alert"></p><div class="row"><button class="go">Guardar avance</button><button type="button" data-a="close">Cancelar</button></div></form></dialog>
+<dialog id="p" aria-labelledby="ph"><form class="in" id="pf"><h3 id="ph">¿En qué página vas?</h3><p class="mut" id="pt"></p><p style="margin:14px 0"><input id="pp" type="number" min="0" inputmode="numeric" aria-label="Página actual" required></p><label class="ck" id="phl"><input type="checkbox" id="phc">Leí hoy (cuenta para mi racha)</label><p class="err" id="pe" role="alert"></p><div class="row"><button class="go">Guardar avance</button><button type="button" data-a="close">Cancelar</button></div></form></dialog>
 <dialog id="s" aria-labelledby="sth"><form class="in" id="sf"><h2 id="sth">¿Qué libro es?</h2><p class="mut" style="margin:8px 0 14px">Escribe el título. Si quieres afinar, agrega el autor, la editorial o el ISBN.</p>
 <div class="row" style="flex-wrap:nowrap"><input id="sq" autocomplete="off" aria-label="Título, autor, editorial o ISBN" placeholder="Rayuela, Cortázar"><button class="go" id="sgo">Buscar</button></div>
 <p id="sm" role="status" style="margin-top:14px"></p><div id="sr"></div><div class="row" style="margin-top:12px"><button type="button" class="txt" data-a="manual">Escribirlo a mano</button><button type="button" class="txt" data-a="close">Cancelar</button></div></form></dialog>
@@ -41,6 +41,7 @@
 <label class="h" id="l4" hidden>Año en que lo leí (si lo sabes)<input id="fl" type="number" inputmode="numeric" min="1901" max="2100" placeholder="Ej. 2024"></label>
 <label class="h" id="l1">Empecé<input id="f1" type="date"></label>
 <label class="h" id="l2"><span id="l2t">Terminé</span><input id="f2" type="date"></label>
+<label class="h" id="l5">Voy en la página<input id="fpa" type="number" min="0" inputmode="numeric"></label>
 <label class="h" id="l3">Quiero terminarlo el<input id="fm" type="date"></label>
 <p id="plan" class="f" role="status" hidden></p>
 <label class="h">Género<input id="fge" list="gl" autocomplete="off"><datalist id="gl"></datalist></label>
