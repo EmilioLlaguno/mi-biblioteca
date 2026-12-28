@@ -115,3 +115,4 @@ blockquote{margin:12px 0 0;font:400 19px/1.35 "Young Serif",serif}.pre{white-spa
 .wk button.d{grid-row:1;height:auto;min-height:34px;padding:5px 6px;background:none;color:inherit;font-size:15px;font-weight:400;border-radius:8px;align-self:stretch;display:block;cursor:pointer}.wk button.d:disabled{cursor:default;opacity:.45}.wk button.d.t:not(.rd) b{background:none;color:inherit}.wk button.d b{display:inline-block}
 @media(hover:hover){.wk button.d:not(:disabled):hover{background:var(--pan)}}
 @media(max-width:600px){.wk button.d{padding:5px 2px;text-align:center}}
+#plan{background:var(--pan);border-radius:10px;padding:12px 14px;margin:0}.plan{background:#5d2a51;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:15px}.plan b{color:#ffd05a}.lk{background:none;color:inherit;text-decoration:underline;padding:6px 0;min-height:0;font:inherit;font-weight:600}
