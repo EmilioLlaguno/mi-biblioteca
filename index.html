@@ -22,7 +22,7 @@
 <form id="rf" novalidate><label>Desde<input type="date" id="pa"></label><label>Hasta<input type="date" id="pb"></label><button class="go">Ver periodo</button><p class="err" id="re" role="alert"></p></form></div>
 <div id="kp"></div>
 <div class="row sp"><h3 id="cht"></h3><div class="seg" id="seg2"><button data-a="met" data-v="b">Libros</button><button data-a="met" data-v="p">Páginas</button></div></div><div id="ch"></div><div id="cx"></div>
-<div class="two"><div id="goal"></div><div id="gen"></div><div id="aut"></div><div id="rat"></div></div>
+<div class="two"><p id="und" class="mut sm" hidden></p><div id="goal"></div><div id="gen"></div><div id="aut"></div><div id="rat"></div></div>
 <div class="two" style="align-items:start"><div><h3>Récords del periodo</h3><div id="recs"></div></div><div><div class="row sp"><h3>Libros del periodo</h3><button data-a="csv" id="csv">Exportar todo (CSV)</button></div><div id="tb" class="scroll"></div></div></div></section>
 </main>
 <dialog id="d" aria-label="Detalle del libro"><div class="in" id="din"></div></dialog>
@@ -37,6 +37,7 @@
 <div class="f" id="aibox"><button type="button" data-a="ai" id="ai">Buscar otra edición</button> <span class="mut sm">Cambia los datos propuestos por los de otra editorial.</span></div>
 <label class="h">Estado<select id="fs"><option value="reading">Leyendo</option><option value="done">Terminado</option><option value="next">Por leer</option><option value="drop">Abandonado</option></select></label>
 <label class="h">Páginas<input id="fp" type="number" min="1" inputmode="numeric"></label>
+<label class="ck" id="l0"><input type="checkbox" id="nd">No recuerdo cuándo lo leí</label>
 <label class="h" id="l1">Empecé<input id="f1" type="date"></label>
 <label class="h" id="l2"><span id="l2t">Terminé</span><input id="f2" type="date"></label>
 <label class="h">Género<input id="fge" list="gl" autocomplete="off"><datalist id="gl"></datalist></label>
