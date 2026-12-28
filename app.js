@@ -49,6 +49,7 @@ let tt;function toast(m,l,fn){const t=$('toast');t.textContent=m;if(l){const b=d
 /* biblioteca */
 const spine=b=>{const w=Math.max(32,Math.min(66,(b.pages||260)/10)),h=146+hs(b.title+'h')%54;return`<button class="spn" style="width:${w}px;${sty(b)}" data-a="open" data-id="${E(b.id)}" aria-label="${E(b.title+', '+(b.author||''))}" title="${E(b.title)}"><i style="height:${h}px"><u>${E(b.title)}</u></i></button>`};
 const shelf=l=>`<div class="shelf">${l.map(b=>look=='lomos'?spine(b):`<button class="cs" data-a="open" data-id="${E(b.id)}" aria-label="${E(b.title)}">${cv(b,'span')}</button>`).join('')}</div>`;
+let fo=null; // origen elegido en el filtro; null: todos, '': sin indicar
 function rLib(){rRacha();
   const now=by('reading').sort((a,b)=>(b.start||'').localeCompare(a.start||''));
   $('nowbox').hidden=!books().length;
@@ -56,12 +57,14 @@ function rLib(){rRacha();
   const gs=[...new Set(books().map(b=>b.genre).filter(Boolean))].sort(),g=$('fg').value;
   $('fg').innerHTML='<option value="">Todos los géneros</option>'+gs.map(x=>`<option${x===g?' selected':''}>${E(x)}</option>`).join('');$('gl').innerHTML=gs.map(x=>`<option value="${E(x)}">`).join('');
   document.querySelectorAll('#seg1 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===look));
-  $('ctl').hidden=!books().length;
-  const nz=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),q=nz($('q').value.trim()),hit=b=>nz(b.title+' '+b.author).includes(q)&&(!$('fg').value||b.genre===$('fg').value);
+  $('ctl').hidden=$('fo').hidden=!books().length;
+  const nz=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),q=nz($('q').value.trim()),hit0=b=>nz(b.title+' '+b.author).includes(q)&&(!$('fg').value||b.genre===$('fg').value),hit=b=>hit0(b)&&(fo===null||(ORI[b.origen]?b.origen:'')===fo);
   if(!books().length){$('shelves').innerHTML=`<div class="void"><h2>Tu primer estante está listo</h2><p class="mut">Agrega el libro que estás leyendo hoy, o los que ya terminaste, aunque no recuerdes cuándo. Cada uno ocupará su lugar en la estantería.</p><div class="row"><button class="go" data-a="new">Agregar mi primer libro</button><button data-a="demo" style="background:#6d3560;color:#fff">Ver con libros de ejemplo</button></div></div><div class="shelf" aria-hidden="true">${[40,58,34,48,62,36,44,54,33,50].map((w,i)=>`<span class="spn" style="width:${w}px;margin-bottom:16px"><i style="height:${150+i*37%50}px;background:#5d2a51"></i></span>`).join('')}</div>`;return}
+  const S=[...by('done'),...by('drop')],nO=k=>S.filter(b=>hit0(b)&&(ORI[b.origen]?b.origen:'')===k).length;if(fo===''&&!S.some(b=>!ORI[b.origen]))fo=null;
+  $('fo').innerHTML=[['*','Todos',S.filter(hit0).length],...Object.keys(ORI).map(k=>[k,ORI[k][2]+ORI[k][0],nO(k)]),...(S.some(b=>!ORI[b.origen])?[['','Sin indicar',nO('')]]:[])].map(([k,t,n])=>`<button data-a="fori" data-v="${k}" aria-pressed="${(fo??'*')===k}">${t} <b>${n}</b></button>`).join('');
   const L=by('done').filter(hit).sort((a,b)=>(b.end||anio(b)).localeCompare(a.end||anio(a))),ys=[...new Set(L.map(b=>anio(b)||'Sin fecha'))],dr=by('drop').filter(hit);
   const tot=by('done').length;
-  $('shelves').innerHTML=(tot&&!q&&!$('fg').value?`<p class="tot">Has leído <b>${pl(tot,'libro','libros')}</b> en total</p>`:'')+(ys.map(y=>{const l=L.filter(b=>(anio(b)||'Sin fecha')===y);return`<div class="yr"><h3>${y=='Sin fecha'?'Leídos en algún momento':y}</h3><span class="mut">${pl(l.length,'libro','libros')}</span></div>${shelf(l)}`}).join('')||(dr.length?'':`<p class="mut">${q||$('fg').value?'Ningún libro terminado coincide con esa búsqueda.':'Aquí aparecerán los libros que termines, ordenados por año.'}</p>`))+(dr.length?`<div class="yr"><h3>Abandonados</h3><span class="mut">${dr.length}</span></div>${shelf(dr)}`:'');
+  $('shelves').innerHTML=(tot&&!q&&!$('fg').value&&fo===null?`<p class="tot">Has leído <b>${pl(tot,'libro','libros')}</b> en total</p>`:'')+(ys.map(y=>{const l=L.filter(b=>(anio(b)||'Sin fecha')===y);return`<div class="yr"><h3>${y=='Sin fecha'?'Leídos en algún momento':y}</h3><span class="mut">${pl(l.length,'libro','libros')}</span></div>${shelf(l)}`}).join('')||(dr.length?'':`<p class="mut">${q||$('fg').value||fo!==null?'Ningún libro terminado coincide con lo que elegiste.':'Aquí aparecerán los libros que termines, ordenados por año.'}</p>`))+(dr.length?`<div class="yr"><h3>Abandonados</h3><span class="mut">${dr.length}</span></div>${shelf(dr)}`:'');
 }
 /* por leer */
 const nexts=()=>by('next').sort((a,b)=>(a.order||0)-(b.order||0));
@@ -235,6 +238,7 @@ const A={new:()=>find(fresh(view=='por-leer'?'next':'reading')),newnext:()=>find
   del:(v,id)=>{const b=byId(id);$('d').close();del(b).catch(fail)},prog:(v,id)=>prog(id),finish:(v,id)=>finish(id),
   begin:(v,id)=>{const b=byId(id);if($('d').open)$('d').close();patch(id,{status:'reading',start:today(),page:0}).then(()=>toast(`Empezaste «${b.title}». ¡Buena lectura!`,'Poner meta',()=>{form(byId(id),false);$('fm').focus()})).catch(fail)},
   up:(v,id)=>move(id,-1).catch(fail),down:(v,id)=>move(id,1).catch(fail),rand:()=>{const l=nexts();A.open(0,l[Math.floor(Math.random()*l.length)].id)},
+  fori:v=>{fo=v==='*'||v===fo?null:v;rLib();document.querySelector('#fo [aria-pressed=true]')?.focus({preventScroll:true})},
   ori:(v,id)=>patch(id,{origen:v}).then(()=>{rDet();toast('Guardado: '+v+'.')}).catch(fail),
   rmes:v=>{const r=mesR(),T=today();rm=new Date(r.getFullYear(),r.getMonth()+ +v,1);if(iso(rm).slice(0,7)>=T.slice(0,7))rm=null;rRacha();(document.querySelector(`[data-a=rmes][data-v="${v}"]:not(:disabled)`)||document.querySelector('[data-a=rmes]')).focus({preventScroll:true})},
   mon:v=>{cm=+v?new Date(cm.getFullYear(),cm.getMonth()+ +v,1):new Date(new Date().getFullYear(),new Date().getMonth(),1);rCal()},
