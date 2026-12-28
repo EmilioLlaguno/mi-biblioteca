@@ -1,4 +1,4 @@
-# Mi biblioteca
+# Ex Libris
 
 App web para llevar tus lecturas: libros, portadas, fechas, racha y estadísticas. Funciona en iPhone, iPad y computadora.
 
