@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Mi biblioteca</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="app.css">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="iconos/180.png"><link rel="icon" href="iconos/192.png">
+<meta name="apple-mobile-web-app-title" content="Mi biblioteca"><meta name="theme-color" content="#4a1d40"><meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://covers.openlibrary.org https://archive.org https://*.archive.org https://books.google.com https://*.googleusercontent.com; connect-src 'self' https://openlibrary.org https://www.googleapis.com https://es.wikipedia.org https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'"></head><body>
+<header class="w"><div class="row sp"><h1>Mi biblioteca</h1><button class="go" data-a="new">Agregar libro</button></div>
+<nav aria-label="Secciones"><a href="#biblioteca">Biblioteca</a><a href="#por-leer">Por leer</a><a href="#calendario">Calendario</a><a href="#estadisticas">Estadísticas</a></nav></header>
+<div id="demo" class="w" hidden><div class="row sp"><span>Estás viendo libros de ejemplo. Nada de esto se guarda.</span><button data-a="undemo">Volver a mi biblioteca</button></div></div>
+<div id="msg" class="w" role="status" hidden><div class="row sp"><span id="mst"></span><button class="go" id="mbt" data-a="con">Conectar</button></div></div>
+<main>
+<section id="v-biblioteca" class="view w"><div id="racha"></div><div id="nowbox"><h2>Leyendo ahora</h2><div id="now"></div></div>
+<div class="row ctl" id="ctl"><input id="q" type="search" placeholder="Buscar título o autor" aria-label="Buscar título o autor"><select id="fg" aria-label="Género"></select><div class="seg" id="seg1"><button data-a="look" data-v="lomos">Lomos</button><button data-a="look" data-v="portadas">Portadas</button></div></div>
+<div id="shelves"></div></section>
+<section id="v-por-leer" class="view w" hidden><div class="row sp"><h2>Por leer</h2><div class="row"><button data-a="rand" id="rand">Elegir uno al azar</button><button class="go" data-a="newnext">Agregar a la lista</button></div></div><ol id="next"></ol></section>
+<section id="v-calendario" class="view w" hidden><div class="row sp"><h2 id="mt"></h2><div class="row"><button data-a="mon" data-v="-1">Anterior</button><button data-a="mon" data-v="0">Hoy</button><button data-a="mon" data-v="1">Siguiente</button></div></div><div id="cal"></div><div id="mdone" class="sec"></div></section>
+<section id="v-estadisticas" class="view w" hidden><h2 id="sh"></h2>
+<div class="row" id="per"><div class="seg pl" role="group" aria-label="Periodo"><button data-a="per" data-v="y">Año</button><button data-a="per" data-v="m">Mes</button><button data-a="per" data-v="c">Entre fechas</button><button data-a="per" data-v="a">Todo</button></div><select id="pm" hidden aria-label="Tipo de periodo"><option value="y"></option><option value="m"></option><option value="c"></option><option value="a"></option></select><select id="py" aria-label="Año"></select><select id="pmo" aria-label="Mes"></select>
+<form id="rf" novalidate><label>Desde<input type="date" id="pa"></label><label>Hasta<input type="date" id="pb"></label><button class="go">Ver periodo</button><p class="err" id="re" role="alert"></p></form></div>
+<div id="kp"></div>
+<div class="row sp"><h3 id="cht"></h3><div class="seg" id="seg2"><button data-a="met" data-v="b">Libros</button><button data-a="met" data-v="p">Páginas</button></div></div><div id="ch"></div><div id="cx"></div>
+<div class="two"><div id="goal"></div><div id="gen"></div><div id="aut"></div><div id="rat"></div></div>
+<div class="two" style="align-items:start"><div><h3>Récords del periodo</h3><div id="recs"></div></div><div><div class="row sp"><h3>Libros del periodo</h3><button data-a="csv" id="csv">Exportar todo (CSV)</button></div><div id="tb" class="scroll"></div></div></div></section>
+</main>
+<dialog id="d" aria-label="Detalle del libro"><div class="in" id="din"></div></dialog>
+<dialog id="p" aria-labelledby="ph"><form class="in" id="pf"><h3 id="ph">¿En qué página vas?</h3><p class="mut" id="pt"></p><p style="margin:14px 0"><input id="pp" type="number" min="0" inputmode="numeric" aria-label="Página actual" required></p><p class="err" id="pe" role="alert"></p><div class="row"><button class="go">Guardar avance</button><button type="button" data-a="close">Cancelar</button></div></form></dialog>
+<dialog id="s" aria-labelledby="sth"><form class="in" id="sf"><h2 id="sth">¿Qué libro es?</h2><p class="mut" style="margin:8px 0 14px">Escribe el título. Si quieres afinar, agrega el autor, la editorial o el ISBN.</p>
+<div class="row" style="flex-wrap:nowrap"><input id="sq" autocomplete="off" aria-label="Título, autor, editorial o ISBN" placeholder="Rayuela, Cortázar"><button class="go" id="sgo">Buscar</button></div>
+<p id="sm" role="status" style="margin-top:14px"></p><div id="sr"></div><div class="row" style="margin-top:12px"><button type="button" class="txt" data-a="manual">Escribirlo a mano</button><button type="button" class="txt" data-a="close">Cancelar</button></div></form></dialog>
+<dialog id="f" aria-labelledby="fh"><form class="in" id="ff" novalidate style="padding-bottom:0"><h2 id="fh"></h2>
+<div class="g">
+<label>Título<input id="ft" autocomplete="off"></label>
+<label>Autor<input id="fa" autocomplete="off"></label>
+<div class="f" id="aibox"><button type="button" data-a="ai" id="ai">Buscar otra edición</button> <span class="mut sm">Cambia los datos propuestos por los de otra editorial.</span></div>
+<label class="h">Estado<select id="fs"><option value="reading">Leyendo</option><option value="done">Terminado</option><option value="next">Por leer</option><option value="drop">Abandonado</option></select></label>
+<label class="h">Páginas<input id="fp" type="number" min="1" inputmode="numeric"></label>
+<label class="h" id="l1">Empecé<input id="f1" type="date"></label>
+<label class="h" id="l2"><span id="l2t">Terminé</span><input id="f2" type="date"></label>
+<label class="h">Género<input id="fge" list="gl" autocomplete="off"><datalist id="gl"></datalist></label>
+<label class="h">Editorial<input id="fpu" autocomplete="off"></label>
+<label class="h">Año de la edición<input id="fy" type="number" inputmode="numeric"></label>
+<label class="h">ISBN<input id="fi" autocomplete="off" inputmode="numeric"></label>
+<label class="h">Formato<select id="ff2"><option value="">Sin indicar</option><option>Papel</option><option>Digital</option><option>Audiolibro</option></select></label>
+<div class="f" id="starbox">Calificación<div id="stars"></div></div>
+<label id="lw">Por qué quiero leerlo o quién lo recomendó<input id="fw" autocomplete="off"></label>
+<div class="f" id="pbox">Portada<div class="pf"><div id="prev"></div><div><div class="row" id="upbox"><button type="button" class="go" data-a="cov" id="cov">Buscar portada</button><button type="button" data-a="cam">Tomar foto</button><button type="button" data-a="up1">Subir imagen</button><button type="button" class="txt" data-a="nocover" id="nocover">Quitar portada</button>
+<input type="file" id="fc" accept="image/*" hidden aria-label="Subir imagen de portada"><input type="file" id="fcam" accept="image/*" capture="environment" hidden aria-label="Tomar foto de la portada"></div><p class="mut sm" id="covm" role="status" style="margin-top:8px"></p><div class="opts" id="copt"></div><div id="cbox"><p class="sm" style="margin-top:12px">Color del lomo</p><div class="sw" id="sw"></div></div></div></div></div>
+<label>Sinopsis<textarea id="fsy"></textarea></label>
+<label>Mis notas<textarea id="fn"></textarea></label>
+<label>Frases favoritas, una por línea<textarea id="fq"></textarea></label>
+</div>
+<div class="st"><p class="err" id="fe" role="alert"></p><div class="row"><button class="go" id="fsave">Guardar</button><button type="button" data-a="close">Cancelar</button></div></div></form></dialog>
+<dialog id="k" aria-labelledby="kh"><form class="in" id="kf" novalidate><h2 id="kh">Conectar tu biblioteca</h2><p class="mut" style="margin:8px 0 6px">Escribe los dos datos de tu hoja de Google. Se hace una vez en cada dispositivo.</p><div class="g"><label>Enlace de la aplicación web<input id="ku" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label><label>Clave<input id="kc" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div><p class="err" id="ke" role="alert" style="margin-top:12px"></p><div class="row" style="margin-top:14px"><button class="go" id="kg">Conectar</button><button type="button" data-a="close">Cancelar</button></div></form></dialog>
+<div id="toast" role="status" hidden></div><div id="tip" hidden></div>
+<script src="datos.js"></script><script src="buscar.js"></script><script src="app.js"></script></body></html>
