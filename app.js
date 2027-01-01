@@ -19,7 +19,7 @@ cm.setDate(1);
 try{look=localStorage.getItem('look')||look}catch{}
 let leidos={};const run=()=>{let d=today(),n=0;if(!leidos[d])d=add(d,-1);while(leidos[d]){n++;d=add(d,-1)}return n},cnt2=(a,b)=>Object.keys(leidos).filter(d=>d>=a&&d<=b).length;
 const dia=d=>`${['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][dt(d).getDay()]} ${dt(d).getDate()} de ${MES[dt(d).getMonth()]}`;
-async function marcar(d,si){if(d>today())return;if(demo){si?leidos[d]=1:delete leidos[d];render()}else await Datos.cambiar({t:'dia',id:d,v:si?{src:'App'}:null})}
+async function marcar(d,si,de=''){if(d>today())return;if(demo){si?leidos[d]=1:delete leidos[d];render()}else await Datos.cambiar({t:'dia',id:d,v:si?{src:`App ${de}${today().slice(5)} ${p2(new Date().getHours())}:${p2(new Date().getMinutes())}`}:null})}
 let rm=null; // mes que se ve en la tarjeta de racha; null: el actual
 const mesR=()=>rm||new Date(new Date().getFullYear(),new Date().getMonth(),1);
 const celda=(d,T)=>`<button class="${leidos[d]?'on':''}${d===T?' t':''}" data-a="dia" data-v="${d}" ${d>T?'disabled':''} aria-pressed="${!!leidos[d]}" aria-label="${dia(d)}"><u>${dt(d).getDate()}</u></button>`;
@@ -184,7 +184,7 @@ $('ff').addEventListener('submit',async e=>{e.preventDefault();const o={...ed.b}
   if(o.status=='done'&&o.pages)o.page=o.pages;
   if(ed.isNew)o.created=Date.now();o.sinSinopsis=!o.synopsis&&!ed.isNew&&!!(ed.b.synopsis||ed.b.sinSinopsis);
   $('fsave').disabled=true;err('');
-  try{if(blob&&!demo){const fid=uid();await Datos.guardarFoto(fid,blob);o.cover='foto:'+fid;ed.b.cover=o.cover;delete ed.b.preview;blob=null}if(!demo)delete o.preview;delete o.coverReq;if(o.cover)o.noCover=false;const w=ed.isNew,fin=byId(o.id)?.status==='reading'&&o.status==='done'&&okd(o.end)&&!leidos[o.end];await put(o);if(fin)await marcar(o.end,true);ed=null;$('f').close();completar(o.id);toast(w?`«${o.title}» ya está en tu biblioteca.`:'Cambios guardados.')}
+  try{if(blob&&!demo){const fid=uid();await Datos.guardarFoto(fid,blob);o.cover='foto:'+fid;ed.b.cover=o.cover;delete ed.b.preview;blob=null}if(!demo)delete o.preview;delete o.coverReq;if(o.cover)o.noCover=false;const w=ed.isNew,fin=byId(o.id)?.status==='reading'&&o.status==='done'&&okd(o.end)&&!leidos[o.end];await put(o);if(fin)await marcar(o.end,true,'al terminar ');ed=null;$('f').close();completar(o.id);toast(w?`«${o.title}» ya está en tu biblioteca.`:'Cambios guardados.')}
   catch(x){console.error(x);err('No se pudo guardar. Tus datos siguen aquí; inténtalo de nuevo.')}finally{$('fsave').disabled=false}});
 $('fs').onchange=$('nd').onchange=sync;$('ft').oninput=$('fa').oninput=fPrev;$('fp').oninput=$('fpa').oninput=$('fm').oninput=$('fm').onchange=fPlan;$('ft').onchange=$('fa').onchange=()=>{if($('ft').value.trim()&&$('fa').value.trim())sinop(false)};for(const i of['f1','f2'])$(i).oninput=()=>{delete ed.auto[i]};
 $('fc').onchange=$('fcam').onchange=e=>pic(e.target.files[0]);$('f').addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])][0];if(f){e.preventDefault();pic(f)}});
@@ -225,7 +225,7 @@ function usecov(v){blob=null;delete ed.b.preview;ed.b.cover=sims[v].url;ed.b.noC
 /* avance */
 function prog(id){const b=byId(id);progId=id;$('pt').textContent=b.title+(b.pages?', '+pl(b.pages,'página','páginas'):'');$('pp').value=b.page||'';$('pe').textContent='';$('phl').hidden=!!leidos[today()];$('phc').checked=!!leidos[today()]||b.page>0||b.start===today();if($('d').open)$('d').close();$('p').showModal();$('pp').select()}
 $('pf').addEventListener('submit',async e=>{e.preventDefault();const b=byId(progId),v=Math.round(+$('pp').value);if(!b)return;if(!(v>=0)||(b.pages&&v>b.pages)){$('pe').textContent=b.pages?`Escribe un número entre 0 y ${b.pages}.`:'Escribe un número válido.';return}
-  try{const hoy=$('phc').checked;await patch(b.id,{page:v,log:anota(b,v,hoy)});if(hoy&&!leidos[today()])await marcar(today(),true);$('p').close();b.pages&&v===b.pages?toast('Llegaste a la última página.','Marcar como terminado',()=>finish(b.id)):toast('Avance guardado.')}catch(x){console.error(x);$('pe').textContent='No se pudo guardar. Inténtalo de nuevo.'}});
+  try{const hoy=$('phc').checked;await patch(b.id,{page:v,log:anota(b,v,hoy)});if(hoy&&!leidos[today()])await marcar(today(),true,'con avance ');$('p').close();b.pages&&v===b.pages?toast('Llegaste a la última página.','Marcar como terminado',()=>finish(b.id)):toast('Avance guardado.')}catch(x){console.error(x);$('pe').textContent='No se pudo guardar. Inténtalo de nuevo.'}});
 const finish=id=>{const b=byId(id);if(b){form({...b,status:'done',nd:false},false,'¡Lo terminaste!')}};
 const uid=()=>'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),fresh=s=>({id:uid(),title:'',author:'',status:s,page:0,log:{},quotes:[]});
 /* ejemplos: solo en memoria */
